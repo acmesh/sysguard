@@ -8,7 +8,7 @@ log_file  = "/usr/local/sysguard/var/log/sysguard.log"
 
 [notify]
 email_enabled      = true
-email_to           = "acmesh@gmail.com"
+email_to           = "username@gmail.com"
 email_from         = "sysguard@localhost"
 telegram_enabled   = false                       # set true after filling token+chat_id
 telegram_bot_token = ""                           # from @BotFather
