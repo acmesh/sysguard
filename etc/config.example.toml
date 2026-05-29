@@ -1,0 +1,69 @@
+# sysguard configuration (TOML). Copy to /usr/local/sysguard/etc/config.toml
+# and edit. No restart of any daemon needed — cron re-reads this each cycle.
+
+[general]
+hostname  = ""                                  # blank = auto (gethostname)
+state_dir = "/usr/local/sysguard/var"
+log_file  = "/usr/local/sysguard/var/log/sysguard.log"
+
+[notify]
+email_enabled      = true
+email_to           = "acmesh@gmail.com"
+email_from         = "sysguard@localhost"
+telegram_enabled   = false                       # set true after filling token+chat_id
+telegram_bot_token = ""                           # from @BotFather
+telegram_chat_id   = ""                           # your chat/group id
+statusfile_enabled = true
+# Only push email/telegram when severity >= this. Values: info | warning | critical
+min_push_severity  = "warning"
+
+[restart]
+enabled          = true
+cooldown_sec     = 300      # min seconds between restart attempts for one service
+max_retries      = 3        # max restarts of a service within retry_window_sec
+retry_window_sec = 3600
+
+[ports]
+# Any listening port NOT in this list raises an alert (the "portscan" signal).
+allow           = [22, 80, 443, 3306, 5432, 11211]
+ignore_loopback = true      # don't alert on 127.0.0.1/::1-only sockets
+
+[malware]
+enabled              = true
+maldet_enabled       = true                       # run Linux Malware Detect on `deep`
+scan_paths           = ["/var/www"]               # web roots maldet + heuristics scan
+watch_paths          = ["/etc/cron.d", "/etc/cron.daily", "/etc/init.d", "/etc/rc.local"]
+suid_baseline        = true
+world_writable_check = true
+
+# --- monitored services (sysvinit) ---
+# init_name is the /etc/init.d script / `service` name.
+# process_match is a regex matched against full process command lines.
+
+[[services]]
+name          = "apache2"
+enabled       = true
+init_name     = "apache2"
+ports         = [80, 443]
+process_match = "apache2|httpd"
+
+[[services]]
+name          = "mysql"
+enabled       = true
+init_name     = "mysql"            # change to "mariadb" if that's your init script
+ports         = [3306]
+process_match = "mysqld|mariadbd"
+
+[[services]]
+name          = "postgresql"
+enabled       = true
+init_name     = "postgresql"
+ports         = [5432]
+process_match = "postgres"
+
+[[services]]
+name          = "memcached"
+enabled       = true
+init_name     = "memcached"
+ports         = [11211]
+process_match = "memcached"
